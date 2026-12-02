@@ -164,3 +164,33 @@ test("core product names match their back waistband slogans", () => {
     ],
   );
 });
+
+test("Basics retain distinct color IDs and gallery assets and persist in the bag", () => {
+  const basics = filterProducts({ collection: "basic" });
+  assert.deepEqual(
+    basics.map((p) => p.id),
+    [400, 401],
+  );
+  assert.equal(
+    filterProducts({ collection: "basic", query: "white" })[0].id,
+    401,
+  );
+  assert(
+    basics.every(
+      (p) =>
+        p.hasBack &&
+        p.message === "AS YOU FEEL" &&
+        asset(p) !== asset(p, "back"),
+    ),
+  );
+  assert.deepEqual(
+    normalizeCart([
+      { id: 400, size: "M", qty: 1 },
+      { id: 401, size: "L", qty: 2 },
+    ]),
+    [
+      { id: 400, size: "M", qty: 1 },
+      { id: 401, size: "L", qty: 2 },
+    ],
+  );
+});

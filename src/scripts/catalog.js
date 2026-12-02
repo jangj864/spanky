@@ -107,6 +107,33 @@ products.push(
     backImage: `assets/refresh-20261117/underground-${slug}-back.png`,
   })),
 );
+concepts.push(
+  ...["Black", "White"].map((color, i) => ({
+    name: `Basic — ${color}`,
+    motif: `Solid ${color.toLowerCase()}`,
+    description: `A ${color.toLowerCase()} first layer with a SPANKY front logo and AS YOU FEEL on the rear waistband.`,
+    color: i ? "#ffffff" : "#171719",
+    keywords: `basic ${color.toLowerCase()} solid minimal essentials`,
+  })),
+);
+products.push(
+  ...["black", "white"].map((color, i) => ({
+    id: 400 + i,
+    c: 11 + i,
+    name: concepts[11 + i].name,
+    price: 15,
+    collection: "basic",
+    graphic: "Solid",
+    message: "AS YOU FEEL",
+    hasBack: true,
+    image: `assets/basics/${color}-front.png`,
+    backImage: `assets/basics/${color}-back.png`,
+  })),
+);
+export const collectionLabel = (p) =>
+  ({ core: "COLLECTION 01", special: "SPECIAL COLLECTION", basic: "BASICS" })[
+    p.collection
+  ];
 export const getProduct = (id) =>
   Number(id) === 200
     ? {

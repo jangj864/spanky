@@ -11,13 +11,13 @@ test("Collection search, options, persistent cross-page bag and demo order", asy
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.locator(".product")).toHaveCount(11);
+  await expect(page.locator(".product")).toHaveCount(13);
   await page.locator("#search").fill("lime");
   await expect(page.locator(".product")).toHaveCount(1);
   await page.locator("#search").fill("no such design");
   await expect(page.locator("#noResults")).toBeVisible();
   await page.locator("#resetFilters").click();
-  await expect(page.locator(".product")).toHaveCount(11);
+  await expect(page.locator(".product")).toHaveCount(13);
   await page.locator('[data-product="7"]').first().click();
   await page.locator('[data-size="L"]').click();
   await page.locator("#add").click();
@@ -420,4 +420,47 @@ test("four artist stories open from main and Explore and link to their collabora
   }
   await page.goto("/world.html");
   await expect(page.locator("#artist-stories .journal-card")).toHaveCount(4);
+});
+
+test("Basics support color filters, front/back views and adding the selected size to the bag", async ({
+  page,
+}) => {
+  await page.goto("/index.html?collection=basic#shop");
+  await expect(page.locator(".product")).toHaveCount(2);
+  await expect(page.locator('[data-collection="basic"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (const [id, color] of [
+    [400, "black"],
+    [401, "white"],
+  ]) {
+    await page.locator(`.product-image-button[data-product="${id}"]`).click();
+    await expect(page.locator("#productDetail")).toContainText("AS YOU FEEL");
+    await expect(page.locator("#detailPhoto")).toHaveAttribute(
+      "src",
+      `assets/basics/${color}-front.png`,
+    );
+    await page.locator('[data-view="back"]').click();
+    await expect(page.locator("#detailPhoto")).toHaveAttribute(
+      "src",
+      `assets/basics/${color}-back.png`,
+    );
+    await expect
+      .poll(() =>
+        page
+          .locator("#detailPhoto")
+          .evaluate((img) => img.complete && img.naturalWidth > 0),
+      )
+      .toBeTruthy();
+    await page.keyboard.press("Escape");
+  }
+  await page.locator("#search").fill("white");
+  await expect(page.locator(".product")).toHaveCount(1);
+  await page.locator('.product-image-button[data-product="401"]').click();
+  await page.locator('[data-size="L"]').click();
+  await page.locator("#add").click();
+  await page.locator("[data-open-cart]").click();
+  await expect(page.locator(".cart-row")).toContainText("Basic — White");
+  await expect(page.locator(".cart-row")).toContainText("SIZE L / $15");
 });
